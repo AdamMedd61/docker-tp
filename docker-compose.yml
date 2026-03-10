@@ -1,0 +1,33 @@
+services:
+  mongodb:
+    build:
+      context: .
+      dockerfile: Dockerfile.mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  back:
+    build:
+      context: .
+      dockerfile: Dockerfile.back
+    ports:
+      - "5001:5001"
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/studentdb
+      - SALT=10
+    depends_on:
+      - mongodb
+
+  front:
+    build:
+      context: .
+      dockerfile: Dockerfile.front
+    ports:
+      - "80:80"
+    depends_on:
+      - back
+
+volumes:
+  mongo_data:
